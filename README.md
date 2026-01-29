@@ -1,18 +1,20 @@
-# Teste Técnico – Intuitive Care (ETL ANS)
+# 📊 Teste Técnico – Intuitive Care (ETL ANS)
 
-Projeto desenvolvido em Java com Maven para realizar a extração, processamento e consolidação de dados públicos da ANS (Agência Nacional de Saúde Suplementar), conforme especificação do teste técnico para estágio.
+Projeto desenvolvido em **Java com Maven** para realizar **extração, processamento e consolidação automática de dados públicos da ANS (Agência Nacional de Saúde Suplementar)**, conforme especificação do teste técnico.
 
-O objetivo principal é construir um pipeline automatizado de dados (ETL), simulando um cenário real de processamento de informações financeiras.
+O sistema implementa um **pipeline ETL completo e automatizado**, simulando um cenário real de engenharia de dados.
 
 ---
 
 ## 🧱 Tecnologias Utilizadas
 
-- Java 17
-- Maven
-- OkHttp (requisições HTTP)
-- Java NIO (manipulação de arquivos)
-- ZIP API (extração de arquivos compactados)
+- Java 17  
+- Maven  
+- OkHttp (requisições HTTP)  
+- Java NIO (manipulação de arquivos)  
+- ZIP API (extração de arquivos compactados)  
+- OpenCSV (leitura CSV)  
+- Apache POI (leitura Excel)
 
 ---
 
@@ -25,6 +27,10 @@ etl-ans/ </br>
 │ │ │ └── AnsDownloader.java </br>
 │ │ ├── extract </br>
 │ │ │ └── ZipExtractor.java </br>
+│ │ ├── reader </br>
+│ │ │ ├── CsvReader.java </br>
+│ │ │ ├── ExcelReader.java </br>
+│ │ │ └── TxtReader.java v
 │ │ ├── model </br>
 │ │ │ └── Despesa.java </br>
 │ │ ├── service </br>
@@ -32,9 +38,12 @@ etl-ans/ </br>
 │ │ └── Main.java </br>
 │ </br>
 ├── target/ </br>
+│ ├── data/ </br>
+│ │ ├── downloads/ </br>
+│ │ └── extracted/ </br>
 │ ├── output/ </br>
 │ │ └── consolidado_despesas.csv </br>
-│</br>
+│ </br>
 └── pom.xml
 
 
@@ -42,46 +51,105 @@ etl-ans/ </br>
 
 ## ⚙️ Funcionamento do Pipeline (ETL)
 
-O projeto executa as seguintes etapas automaticamente:
-
-### 1️⃣ Download dos dados da ANS
-
-- Realiza download do arquivo ZIP de demonstrações contábeis
-- Fonte: dadosabertos.ans.gov.br
-- Tecnologia: OkHttp
+O projeto executa automaticamente todas as etapas abaixo:
 
 ---
 
-### 2️⃣ Extração dos arquivos ZIP
+### 1️⃣ Identificação dos Últimos 3 Trimestres Disponíveis
 
-- Extrai automaticamente os arquivos compactados
-- Armazena os arquivos extraídos localmente
+O sistema **não utiliza datas fixas (hardcoded)**.
+
+Ele:
+
+- Consulta dinamicamente o repositório da ANS  
+- Identifica o **último ano disponível**  
+- Seleciona automaticamente os **3 últimos trimestres existentes**
+
+✅ Exemplo:
+
+Se o último dado disponível for:
+
+2025 → 4T
+
+
+O sistema irá baixar automaticamente:
+
+3T2025
+2T2025
+1T2025
+
 
 ---
 
-### 3️⃣ Consolidação de dados
+### 2️⃣ Download Automático dos Arquivos
 
-- Processa registros de despesas
-- Aplica validação básica (valores positivos)
-- Gera arquivo consolidado:
+- Realiza download direto do portal oficial da ANS  
+- Utiliza OkHttp  
+- Armazena os arquivos ZIP em:
 
-### target/output/consolidado_despesas.csv
-- Formato do CSV:
+target/data/downloads
+
+
+Fonte:
+
+dadosabertos.ans.gov.br
+
+
+---
+
+### 3️⃣ Extração dos Arquivos ZIP
+
+- Extrai automaticamente todos os arquivos compactados  
+- Salva os dados extraídos em:
+
+target/data/extracted
+
+
+---
+
+### 4️⃣ Leitura Multiformato dos Dados
+
+O pipeline suporta leitura automática de:
+
+- CSV  
+- Excel (.xlsx)  
+- TXT  
+
+Cada arquivo é identificado e processado dinamicamente.
+
+---
+
+### 5️⃣ Consolidação dos Dados
+
+Durante o processamento:
+
+- Registros inválidos são ignorados  
+- Apenas valores positivos são considerados  
+- Os dados são unificados em memória  
+
+Ao final é gerado o arquivo consolidado:
+
+target/output/consolidado_despesas.csv
+
+
+---
+
+## 📄 Formato do Arquivo Final
 
 CNPJ,RazaoSocial,Trimestre,Ano,Valor
 
 
 ---
 
-## 📁 Sobre o uso da pasta TARGET
+## 📁 Uso da Pasta TARGET
 
-Foi utilizada a pasta `target/output` por ser a pasta padrão de build do Maven.
+A pasta `target` é utilizada por padrão no Maven.
 
 ### Vantagens:
 
-- Evita versionar arquivos gerados automaticamente
-- Segue boas práticas Maven
-- Facilita limpeza do projeto com:
+- Não versiona arquivos gerados automaticamente  
+- Mantém o projeto limpo  
+- Permite reset rápido com:
 
 mvn clean
 
@@ -90,93 +158,87 @@ mvn clean
 
 ## ▶️ Como Executar o Projeto
 
-### Pré-requisitos:
+### Pré-requisitos
 
-- Java 17 instalado
-- Maven instalado
-
----
-
-### Passo 1 — Clonar o projeto
-
-
-
-git clone <url-do-repositorio>
-
+- Java 17  
+- Maven  
 
 ---
 
-### Passo 2 — Acessar a pasta
+### 1️⃣ Clonar o repositório
+
+git clone SEU_LINK_AQUI
 
 
+---
+
+### 2️⃣ Entrar na pasta do projeto
 
 cd etl-ans
 
 
 ---
 
-### Passo 3 — Compilar
-
-
+### 3️⃣ Compilar o projeto
 
 mvn clean install
 
 
 ---
 
-### Passo 4 — Executar
+### 4️⃣ Executar
 
-Via IDE:
+#### Via IDE:
 
+Execute a classe:
 
-
-Executar classe Main.java
-
-
-Ou via terminal:
+Main.java
 
 
+#### Via terminal:
 
 mvn exec:java
 
 
 ---
 
-## 📊 Resultado Gerado
+## 📊 Resultado Final
 
-Após a execução, será criado automaticamente:
-
-
+Após a execução completa do pipeline será gerado automaticamente:
 
 target/output/consolidado_despesas.csv
 
+
+Contendo os dados consolidados dos **3 últimos trimestres disponíveis na ANS**.
 
 ---
 
 ## 🧠 Decisões Técnicas (Trade-offs)
 
-### Processamento em memória
+### ✔ Processamento em memória
 
-Foi escolhido processar os dados em memória devido ao volume controlado dos arquivos trimestrais, o que simplifica o código e melhora a legibilidade.
+O processamento ocorre em memória por:
 
-### Validação de dados
-
-Atualmente são considerados válidos apenas registros com:
-
-- Valor maior que zero
-
-Registros inválidos são ignorados para evitar contaminação dos dados consolidados.
+- Volume controlado dos dados trimestrais  
+- Simplicidade do código  
+- Melhor performance para leitura sequencial  
 
 ---
 
-## 🚀 Próximas Etapas (Parte 2 do Teste)
+### ✔ Pipeline desacoplado
 
-Planejado para próxima fase:
+Cada etapa foi separada em módulos:
 
-- Validação avançada de CNPJ
-- Enriquecimento com dados cadastrais das operadoras
-- Agregação por UF e operadora
-- Geração do arquivo despesas_agregadas.csv
+- Download  
+- Extração  
+- Leitura  
+- Consolidação  
+
+Isso facilita:
+
+- Manutenção  
+- Testes  
+- Evolução futura  
 
 ---
 
