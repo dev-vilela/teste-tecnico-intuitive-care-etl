@@ -10,14 +10,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class ExcelReader {
-    public static List<Despesa> read(String path) {
+    public static List<Despesa> read(String path,
+                                     String trimestre,
+                                     String ano) {
 
         List<Despesa> list = new ArrayList<>();
 
         try {
 
             Workbook workbook =
-                    WorkbookFactory.create(new FileInputStream(path));
+                    WorkbookFactory.create(
+                            new FileInputStream(path));
 
             Sheet sheet = workbook.getSheetAt(0);
 
@@ -27,10 +30,11 @@ public class ExcelReader {
 
                 String cnpj = row.getCell(0).toString();
                 String razao = row.getCell(1).toString();
-                double valor = row.getCell(2).getNumericCellValue();
+                double valor =
+                        row.getCell(2).getNumericCellValue();
 
-                list.add(new Despesa(cnpj, razao,
-                        "4", "2023", valor));
+                list.add(new Despesa(
+                        cnpj, razao, trimestre, ano, valor));
             }
 
             workbook.close();

@@ -18,12 +18,16 @@ public class Despesa {
         this.valor = valor;
     }
 
-    public String toCsv() {
-        return cnpj + "," + razaoSocial + "," +
-                trimestre + "," + ano + "," + valor;
-    }
-
     public double getValor() {
         return valor;
+    }
+
+    public String toCsv() {
+
+        return cnpj + "," +
+                razaoSocial + "," +
+                trimestre + "," +
+                ano + "," +
+                valor;
     }
 }

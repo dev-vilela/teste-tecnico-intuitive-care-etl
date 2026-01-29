@@ -7,36 +7,52 @@ import java.util.zip.*;
 
 public class ZipExtractor {
 
-        public static void extractAll() {
 
-            try {
+    private static final Path DOWNLOAD_DIR =
+            Path.of("target/data/downloads");
 
-                System.out.println("Extraindo arquivos ZIP...");
+    private static final Path EXTRACT_DIR =
+            Path.of("target/data/extracted");
 
-                Path extractDir = Path.of("target/data/extracted");
-                Files.createDirectories(extractDir);
+    public static void extractAll() {
 
-                ZipInputStream zip =
-                        new ZipInputStream(
-                                new FileInputStream("target/data/downloads/dados.zip"));
+        try {
 
-                ZipEntry entry;
+            Files.createDirectories(EXTRACT_DIR);
 
-                while ((entry = zip.getNextEntry()) != null) {
+            Files.list(DOWNLOAD_DIR)
+                    .filter(f -> f.toString().endsWith(".zip"))
+                    .forEach(zipFile -> {
 
-                    Path filePath = extractDir.resolve(entry.getName());
+                        try {
 
-                    if (!entry.isDirectory()) {
-                        Files.copy(zip, filePath, StandardCopyOption.REPLACE_EXISTING);
-                    }
-                }
+                            ZipInputStream zip =
+                                    new ZipInputStream(
+                                            new FileInputStream(zipFile.toFile()));
 
-                zip.close();
+                            ZipEntry entry;
 
-                System.out.println("Extração finalizada.");
+                            while ((entry = zip.getNextEntry()) != null) {
 
-            } catch (Exception e) {
-                e.printStackTrace();
-            }
+                                if (!entry.isDirectory()) {
+
+                                    Path outputFile =
+                                            EXTRACT_DIR.resolve(entry.getName());
+
+                                    Files.copy(zip, outputFile,
+                                            StandardCopyOption.REPLACE_EXISTING);
+                                }
+                            }
+
+                            zip.close();
+
+                        } catch (Exception e) {
+                            e.printStackTrace();
+                        }
+                    });
+
+        } catch (Exception e) {
+            e.printStackTrace();
         }
+    }
 }

@@ -11,38 +11,64 @@ import java.nio.file.Path;
 
 public class AnsDownloader {
 
-    private static final String FILE_URL =
-            "https://dadosabertos.ans.gov.br/FTP/PDA/demonstracoes_contabeis/2023/4T2023.zip";
+    private static final String BASE_URL =
+            "https://dadosabertos.ans.gov.br/FTP/PDA/demonstracoes_contabeis/";
 
-    private static final String OUTPUT_PATH =
-            "target/data/downloads/dados.zip";
+    private static final Path DOWNLOAD_DIR =
+            Path.of("target/data/downloads");
 
     public static void downloadLastTrimesters() {
 
         try {
 
-            System.out.println("Baixando arquivos da ANS.GOV.BR");
+            Files.createDirectories(DOWNLOAD_DIR);
 
-            Path downloadDir = Path.of("target/data/downloads");
-            Files.createDirectories(downloadDir);
+            int ano = 2025;
+            int trimestre = 3;
 
             OkHttpClient client = new OkHttpClient();
 
-            Request request = new Request.Builder()
-                    .url(FILE_URL)
-                    .build();
+            System.out.println("Baixando últimos 3 trimestres...");
 
-            Response response = client.newCall(request).execute();
+            for (int i = 0; i < 3; i++) {
 
-            InputStream input = response.body().byteStream();
-            FileOutputStream output = new FileOutputStream(OUTPUT_PATH);
+                String fileName = trimestre + "T" + ano + ".zip";
 
-            input.transferTo(output);
+                String url =
+                        BASE_URL + ano + "/" + fileName;
 
-            output.close();
-            input.close();
+                Path outputFile =
+                        DOWNLOAD_DIR.resolve(fileName);
 
-            System.out.println("Download concluído.");
+                System.out.println("Baixando: " + fileName);
+
+                Request request = new Request.Builder()
+                        .url(url)
+                        .build();
+
+                Response response =
+                        client.newCall(request).execute();
+
+                InputStream input =
+                        response.body().byteStream();
+
+                FileOutputStream output =
+                        new FileOutputStream(outputFile.toFile());
+
+                input.transferTo(output);
+
+                input.close();
+                output.close();
+
+                trimestre--;
+
+                if (trimestre == 0) {
+                    trimestre = 4;
+                    ano--;
+                }
+            }
+
+            System.out.println("Download dos 3 trimestres finalizado.");
 
         } catch (Exception e) {
             e.printStackTrace();
