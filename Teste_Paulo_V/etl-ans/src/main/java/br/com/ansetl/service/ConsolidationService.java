@@ -5,27 +5,24 @@ import br.com.ansetl.model.Despesa;
 import java.io.BufferedReader;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
+import java.nio.file.*;
+import java.util.*;
 import java.util.stream.Collectors;
 
 public class ConsolidationService {
+
     private static final String INPUT_DIR = "target/data/extracted";
     private static final String OUTPUT_DIR = "target/output";
 
-    public static void process() {
+    public static List<Despesa> processAndReturn() {
 
         System.out.println("Iniciando consolidação dos últimos trimestres...");
+
+        List<Despesa> despesas = new ArrayList<>();
 
         try {
 
             List<Path> arquivosRecentes = getLastThreeFiles();
-
-            List<Despesa> despesas = new ArrayList<>();
 
             for (Path file : arquivosRecentes) {
                 despesas.addAll(readCsv(file));
@@ -33,25 +30,36 @@ public class ConsolidationService {
 
             exportCsv(despesas);
 
+            System.out.println("Total registros consolidados: " + despesas.size());
+
         } catch (Exception e) {
             e.printStackTrace();
         }
+
+        return despesas;
     }
 
-    // OS 3 ARQUIVOS MAIS RECENTES
-
+    // BUSCA OS 3 ÚLTIMOS TRIMESTRES
     private static List<Path> getLastThreeFiles() throws IOException {
 
         return Files.list(Paths.get(INPUT_DIR))
                 .filter(path -> path.toString().endsWith(".csv"))
-                .sorted(Comparator.comparing(Path::getFileName).reversed())
+                .sorted((a, b) -> extractYearQuarter(b).compareTo(extractYearQuarter(a)))
                 .limit(3)
                 .collect(Collectors.toList());
     }
 
+    private static String extractYearQuarter(Path path) {
 
-    // LEITURA CSV REAL DA ANS
+        String name = path.getFileName().toString();
 
+        String trimestre = name.substring(0, 1);
+        String ano = name.substring(2, 6);
+
+        return ano + trimestre;
+    }
+
+    // LEITURA CSV ANS
     private static List<Despesa> readCsv(Path path) {
 
         List<Despesa> lista = new ArrayList<>();
@@ -59,22 +67,24 @@ public class ConsolidationService {
         try (BufferedReader reader = Files.newBufferedReader(path)) {
 
             String line;
-            boolean isHeader = true;
+            boolean header = true;
 
             while ((line = reader.readLine()) != null) {
 
-                if (isHeader) {
-                    isHeader = false;
+                if (header) {
+                    header = false;
                     continue;
                 }
 
                 String[] fields = line.split(";");
 
+                if (fields.length < 5) continue;
+
                 Despesa despesa = new Despesa(
-                        fields[0], // CNPJ
-                        fields[1],// Razão social
-                        fields[2],// Trimestre
-                        fields[3],// Ano
+                        fields[0],
+                        fields[1],
+                        fields[2],
+                        fields[3],
                         Double.parseDouble(fields[4].replace(",", "."))
                 );
 
@@ -88,7 +98,7 @@ public class ConsolidationService {
         return lista;
     }
 
-    // EXPORTA CSV FINAL
+    // EXPORTAÇÃO CSV CONSOLIDADO
     private static void exportCsv(List<Despesa> list) {
 
         try {
@@ -120,5 +130,4 @@ public class ConsolidationService {
             e.printStackTrace();
         }
     }
-
 }
