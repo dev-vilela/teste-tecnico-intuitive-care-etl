@@ -1,8 +1,8 @@
 # 📊 Teste Técnico – Intuitive Care (ETL ANS)
 
-Projeto desenvolvido em **Java com Maven** para realizar **extração, processamento e consolidação automática de dados públicos da ANS (Agência Nacional de Saúde Suplementar)**, conforme especificação do teste técnico.
+Projeto desenvolvido em **Java com Maven** para realizar **extração, validação, enriquecimento, agregação e consolidação automática de dados públicos da ANS (Agência Nacional de Saúde Suplementar)**, conforme especificação do teste técnico.
 
-O sistema implementa um **pipeline ETL completo e automatizado**, simulando um cenário real de engenharia de dados.
+O sistema implementa um **pipeline ETL completo e automatizado**, simulando um fluxo real de engenharia de dados.
 
 ---
 
@@ -14,7 +14,8 @@ O sistema implementa um **pipeline ETL completo e automatizado**, simulando um c
 - Java NIO (manipulação de arquivos)  
 - ZIP API (extração de arquivos compactados)  
 - OpenCSV (leitura CSV)  
-- Apache POI (leitura Excel)
+- Apache POI (leitura Excel)  
+- Stream API (processamento e agregações)
 
 ---
 
@@ -24,28 +25,36 @@ etl-ans/ </br>
 ├── src/main/java </br>
 │ ├── br.com.ansetl </br>
 │ │ ├── api </br>
-│ │ │ └── AnsDownloader.java </br>
+│ │ │ └── AnsDownloader.java  </br>
 │ │ ├── extract </br>
 │ │ │ └── ZipExtractor.java </br>
+│ │ ├── enrich </br>
+│ │ │ └── OperatorEnricher.java </br>
+│ │ ├── validation </br>
+│ │ │ └── DataValidator.java </br>
+│ │ ├── aggregate </br>
+│ │ │ └── AggregationService.java </br>
 │ │ ├── reader </br>
 │ │ │ ├── CsvReader.java </br>
 │ │ │ ├── ExcelReader.java </br>
-│ │ │ └── TxtReader.java v
+│ │ │ └── TxtReader.java </br>
 │ │ ├── model </br>
-│ │ │ └── Despesa.java </br>
+│ │ │ ├── Despesa.java </br>
+│ │ │ ├── Operadora.java </br>
+│ │ │ └── AggregatedDespesa.java </br>
 │ │ ├── service </br>
 │ │ │ └── ConsolidationService.java </br>
 │ │ └── Main.java </br>
 │ </br>
-├── target/ </br>
-│ ├── data/ </br>
-│ │ ├── downloads/ </br>
-│ │ └── extracted/ </br>
-│ ├── output/ </br>
-│ │ └── consolidado_despesas.csv </br>
-│ </br>
+├── target </br>
+│ ├── data </br>
+│ │ ├── downloads </br>
+│ │ └── extracted </br>
+│ └── output </br>
+│ ├── consolidado_despesas.csv</br>
+│ └── despesas_agregadas.csv </br>
+│  ├──  operadoras.csv </br>
 └── pom.xml
-
 
 ---
 
@@ -57,35 +66,21 @@ O projeto executa automaticamente todas as etapas abaixo:
 
 ### 1️⃣ Identificação dos Últimos 3 Trimestres Disponíveis
 
-O sistema **não utiliza datas fixas (hardcoded)**.
+O sistema não utiliza datas fixas (hardcoded).
 
 Ele:
 
 - Consulta dinamicamente o repositório da ANS  
-- Identifica o **último ano disponível**  
+- Identifica o último período disponível  
 - Seleciona automaticamente os **3 últimos trimestres existentes**
-
-✅ Exemplo:
-
-Se o último dado disponível for:
-
-2025 → 4T
-
-
-O sistema irá baixar automaticamente:
-
-3T2025
-2T2025
-1T2025
-
 
 ---
 
 ### 2️⃣ Download Automático dos Arquivos
 
-- Realiza download direto do portal oficial da ANS  
+- Download direto do portal oficial da ANS  
 - Utiliza OkHttp  
-- Armazena os arquivos ZIP em:
+- Arquivos ZIP armazenados em:
 
 target/data/downloads
 
@@ -99,15 +94,15 @@ dadosabertos.ans.gov.br
 
 ### 3️⃣ Extração dos Arquivos ZIP
 
-- Extrai automaticamente todos os arquivos compactados  
-- Salva os dados extraídos em:
+- Extração automática dos arquivos compactados  
+- Dados salvos em:
 
 target/data/extracted
 
 
 ---
 
-### 4️⃣ Leitura Multiformato dos Dados
+### 4️⃣ Leitura Multiformato
 
 O pipeline suporta leitura automática de:
 
@@ -115,41 +110,100 @@ O pipeline suporta leitura automática de:
 - Excel (.xlsx)  
 - TXT  
 
-Cada arquivo é identificado e processado dinamicamente.
+Os arquivos são identificados dinamicamente.
 
 ---
 
 ### 5️⃣ Consolidação dos Dados
 
-Durante o processamento:
+Durante a consolidação:
 
-- Registros inválidos são ignorados  
-- Apenas valores positivos são considerados  
+- Os três últimos trimestres são combinados  
 - Os dados são unificados em memória  
-
-Ao final é gerado o arquivo consolidado:
+- É gerado o arquivo consolidado:
 
 target/output/consolidado_despesas.csv
 
 
----
-
-## 📄 Formato do Arquivo Final
+Formato:
 
 CNPJ,RazaoSocial,Trimestre,Ano,Valor
 
 
 ---
 
+### 6️⃣ Validação de Dados
+
+O sistema aplica validações automáticas:
+
+#### ✔ CNPJ
+
+- Remove máscara  
+- Valida tamanho  
+- Calcula dígitos verificadores  
+
+#### ✔ Razão Social
+
+- Não permite valores nulos ou vazios  
+
+#### ✔ Valores
+
+- Apenas valores positivos são aceitos  
+
+Registros inválidos são automaticamente descartados do pipeline.
+
+---
+
+### 7️⃣ Enriquecimento de Dados (Join)
+
+O projeto realiza enriquecimento dos dados utilizando o cadastro oficial das operadoras da ANS.
+
+Processo:
+
+- Carregamento do arquivo de operadoras  
+- Join via CNPJ  
+- Inclusão dos campos:
+
+- Registro ANS  
+- Modalidade  
+- UF  
+
+Registros sem correspondência no cadastro permanecem no dataset, porém sem enriquecimento.
+
+---
+
+### 8️⃣ Agregação e Análise Estatística
+
+Os dados são agrupados por:
+
+- Razão Social  
+- UF  
+
+Para cada grupo são calculados:
+
+- Total de despesas  
+- Média de despesas  
+- Desvio padrão  
+
+Os resultados são:
+
+- Ordenados por valor total (decrescente)  
+- Exportados para:
+
+target/output/despesas_agregadas.csv
+
+
+---
+
 ## 📁 Uso da Pasta TARGET
 
-A pasta `target` é utilizada por padrão no Maven.
+A pasta `target` segue o padrão Maven.
 
-### Vantagens:
+Vantagens:
 
-- Não versiona arquivos gerados automaticamente  
-- Mantém o projeto limpo  
-- Permite reset rápido com:
+- Evita versionamento de arquivos gerados  
+- Mantém o repositório limpo  
+- Permite reset completo com:
 
 mvn clean
 
@@ -188,14 +242,14 @@ mvn clean install
 
 ### 4️⃣ Executar
 
-#### Via IDE:
+#### Via IDE
 
-Execute a classe:
+Execute:
 
 Main.java
 
 
-#### Via terminal:
+#### Via terminal
 
 mvn exec:java
 
@@ -204,12 +258,17 @@ mvn exec:java
 
 ## 📊 Resultado Final
 
-Após a execução completa do pipeline será gerado automaticamente:
+Após a execução completa do pipeline são gerados automaticamente:
 
 target/output/consolidado_despesas.csv
+target/output/despesas_agregadas.csv
 
 
-Contendo os dados consolidados dos **3 últimos trimestres disponíveis na ANS**.
+Contendo:
+
+- Dados consolidados dos últimos trimestres  
+- Dados enriquecidos com cadastro ANS  
+- Métricas estatísticas agregadas  
 
 ---
 
@@ -217,22 +276,24 @@ Contendo os dados consolidados dos **3 últimos trimestres disponíveis na ANS**
 
 ### ✔ Processamento em memória
 
-O processamento ocorre em memória por:
+Utilizado devido a:
 
 - Volume controlado dos dados trimestrais  
-- Simplicidade do código  
-- Melhor performance para leitura sequencial  
+- Simplicidade arquitetural  
+- Alta performance em leitura sequencial  
 
 ---
 
-### ✔ Pipeline desacoplado
+### ✔ Pipeline modularizado
 
-Cada etapa foi separada em módulos:
+Cada etapa foi separada em módulos independentes:
 
 - Download  
 - Extração  
-- Leitura  
 - Consolidação  
+- Validação  
+- Enriquecimento  
+- Agregação  
 
 Isso facilita:
 
