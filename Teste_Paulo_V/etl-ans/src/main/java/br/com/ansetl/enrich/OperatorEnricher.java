@@ -1,5 +1,6 @@
 package br.com.ansetl.enrich;
 
+import br.com.ansetl.config.PathConfig;
 import br.com.ansetl.model.Despesa;
 import br.com.ansetl.model.Operadora;
 
@@ -18,7 +19,7 @@ public class OperatorEnricher {
         try {
 
             List<String> lines =
-                    Files.readAllLines(Path.of("target/data/operadoras.csv"));
+                    Files.readAllLines(PathConfig.OPERADORAS_FILE);
 
             for (int i = 1; i < lines.size(); i++) {
 

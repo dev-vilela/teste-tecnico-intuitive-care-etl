@@ -1,5 +1,6 @@
 package br.com.ansetl.service;
 
+import br.com.ansetl.config.PathConfig;
 import br.com.ansetl.model.Despesa;
 
 import java.io.BufferedReader;
@@ -10,9 +11,6 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 public class ConsolidationService {
-
-    private static final String INPUT_DIR = "target/data/extracted";
-    private static final String OUTPUT_DIR = "target/output";
 
     public static List<Despesa> processAndReturn() {
 
@@ -42,9 +40,10 @@ public class ConsolidationService {
     // BUSCA OS 3 ÚLTIMOS TRIMESTRES
     private static List<Path> getLastThreeFiles() throws IOException {
 
-        return Files.list(Paths.get(INPUT_DIR))
+        return Files.list(PathConfig.EXTRACT_DIR)
                 .filter(path -> path.toString().endsWith(".csv"))
-                .sorted((a, b) -> extractYearQuarter(b).compareTo(extractYearQuarter(a)))
+                .sorted((a, b) ->
+                        extractYearQuarter(b).compareTo(extractYearQuarter(a)))
                 .limit(3)
                 .collect(Collectors.toList());
     }
@@ -103,13 +102,10 @@ public class ConsolidationService {
 
         try {
 
-            Path outputDir = Path.of(OUTPUT_DIR);
+            Files.createDirectories(PathConfig.OUTPUT_DIR);
 
-            if (!Files.exists(outputDir)) {
-                Files.createDirectories(outputDir);
-            }
-
-            Path filePath = outputDir.resolve("consolidado_despesas.csv");
+            Path filePath =
+                    PathConfig.OUTPUT_DIR.resolve("consolidado_despesas.csv");
 
             try (FileWriter writer = new FileWriter(filePath.toFile())) {
 

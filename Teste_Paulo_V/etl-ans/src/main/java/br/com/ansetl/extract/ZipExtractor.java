@@ -1,4 +1,6 @@
 package br.com.ansetl.extract;
+import br.com.ansetl.config.PathConfig;
+
 import java.io.FileInputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -9,10 +11,10 @@ public class ZipExtractor {
 
 
     private static final Path DOWNLOAD_DIR =
-            Path.of("target/data/downloads");
+            PathConfig.DOWNLOAD_DIR;
 
     private static final Path EXTRACT_DIR =
-            Path.of("target/data/extracted");
+            PathConfig.DOWNLOAD_DIR;
 
     public static void extractAll() {
 

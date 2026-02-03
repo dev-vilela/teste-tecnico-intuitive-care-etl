@@ -1,5 +1,6 @@
 package br.com.ansetl.api;
 
+import br.com.ansetl.config.PathConfig;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
@@ -15,7 +16,7 @@ public class AnsDownloader {
             "https://dadosabertos.ans.gov.br/FTP/PDA/demonstracoes_contabeis/";
 
     private static final Path DOWNLOAD_DIR =
-            Path.of("target/data/downloads");
+            PathConfig.DOWNLOAD_DIR;
 
     public static void downloadLastTrimesters() {
 

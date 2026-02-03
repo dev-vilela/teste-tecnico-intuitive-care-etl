@@ -1,5 +1,6 @@
 package br.com.ansetl.aggregate;
 
+import br.com.ansetl.config.PathConfig;
 import br.com.ansetl.model.AggregatedDespesa;
 import br.com.ansetl.model.Despesa;
 
@@ -60,11 +61,11 @@ public class AggregationService {
 
         try {
 
-            Path dir = Path.of("target/output");
+            Path dir = PathConfig.OUTPUT_DIR;
             Files.createDirectories(dir);
 
             FileWriter writer =
-                    new FileWriter(dir.resolve("despesas_agregadas.csv").toFile());
+                    new FileWriter(PathConfig.AGGREGATED_FILE.toFile());
 
             writer.write("RazaoSocial,UF,Total,Media,DesvioPadrao\n");
 
