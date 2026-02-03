@@ -194,6 +194,17 @@ target/output/despesas_agregadas.csv
 
 
 ---
+## 📁 Gerenciamento de Paths e Portabilidade
+
+Todos os caminhos de arquivos e diretórios foram centralizados em uma classe imutável de configuração (PathConfig), evitando uso de caminhos hardcoded no código.
+
+Benefícios:
+
+- Portabilidade entre diferentes ambientes
+- Facilidade de manutenção
+- Padronização da estrutura do projeto
+- Compatibilidade com pipelines CI/CD
+---
 
 ## 📁 Uso da Pasta TARGET
 
